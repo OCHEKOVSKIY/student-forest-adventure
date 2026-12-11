@@ -10,10 +10,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - run: dotnet build Game/Game.csproj --configuration Release
       - run: dotnet run --project Game.Tests --configuration Release
-      - run: dotnet publish Game/Game.csproj -c Release -r osx-arm64 --self-contained true -p:PublishSingleFile=true -o publish
-      - uses: actions/upload-artifact@v4
-        with:
-          name: game-macos-arm64
-          path: publish/Game
+      - run: dotnet run --project Platformer.Tests --configuration Release
+      - run: node --check platformer-web/server.js
