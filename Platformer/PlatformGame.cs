@@ -81,6 +81,7 @@ public sealed class GameState
     public List<Coin> Coins { get; internal set; } = new();
     public List<Enemy> Enemies { get; internal set; } = new();
     public List<Pickup> Pickups { get; internal set; } = new();
+    public List<Block> Hazards { get; internal set; } = new();
 }
 public sealed class PlatformGame
 {
@@ -142,6 +143,8 @@ public sealed class PlatformGame
             if (item.Kind == PickupKind.Heart) State.Health = Math.Min(3, State.Health + 1);
             if (item.Kind == PickupKind.Star) { State.Score += 100; State.Invincible = 240; }
         }
+        foreach (var hazard in State.Hazards)
+            if (Touches(hazard.X, hazard.Y, hazard.W, hazard.H)) Hurt();
         foreach (var enemy in State.Enemies)
         {
             if (!enemy.Alive) continue;
@@ -219,6 +222,9 @@ public sealed class PlatformGame
         };
         State.Coins = new List<Coin> { new(270 + level * 8,370 - (level % 3) * 14), new(650,365 - (level % 4) * 13), new(880,295 + (level % 3) * 18), new(1185,365 - (level % 2) * 25), new(1450,285 + (level % 4) * 20), new(1820,365 - (level % 3) * 18), new(2040,310) };
         State.Pickups = new List<Pickup> { new(1080, 490, PickupKind.Shard), new(680, 485, PickupKind.Heart), new(2050, 310, PickupKind.Star) };
+        State.Hazards = new List<Block>();
+        if (level >= 3) State.Hazards.Add(new Block(760, 502, 46, 18));
+        if (level >= 6) State.Hazards.Add(new Block(1690, 502, 46, 18));
         State.Enemies = new List<Enemy> { new(600,490,firstGap + gapWidth + 10,secondGap - 45), new(1220,490,secondGap + gapWidth + 15,thirdGap - 45,EnemyKind.Armored), new(1850,490,thirdGap + gapWidth + 10,2100), new(1650,430,thirdGap + gapWidth + 5,1900,EnemyKind.Flying) };
         if (level >= 4) State.Enemies.Add(new Enemy(1920, 430, 1800, 2100, EnemyKind.Flying));
         if (level >= 7) State.Enemies.Add(new Enemy(2100, 490, 2020, 2170, EnemyKind.Armored));
