@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Platformer;
 
-var game = new PlatformGame();
+var startingLevel = args.Length > 0 && int.TryParse(args[0], out var number) && number is >= 1 and <= 10 ? number : 1;
+var game = new PlatformGame(startingLevel);
 string? line;
 while ((line = Console.ReadLine()) != null)
 {
