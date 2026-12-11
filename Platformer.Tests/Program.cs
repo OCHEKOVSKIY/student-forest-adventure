@@ -19,4 +19,13 @@ Check(game.State.X == 50 && game.State.Health == 3 && game.State.Level == 1, "П
 var other = new PlatformGame();
 for (var i = 0; i < 10; i++) game.Step(new Input(Right: true));
 Check(other.State.X == 50, "Игры должны быть независимы");
+var armored = new Enemy(100, 490, 80, 200, EnemyKind.Armored);
+armored.Stomp();
+Check(armored.Alive, "Бронированный враг выдерживает первый прыжок");
+armored.Stomp();
+Check(!armored.Alive, "Бронированный враг побеждается вторым прыжком");
+var flyer = new Enemy(100, 390, 80, 200, EnemyKind.Flying);
+double startY = flyer.Y;
+for (var i = 0; i < 20; i++) flyer.Advance();
+Check(flyer.Y != startY && flyer.X > 100, "Летающий враг движется по высоте и горизонтали");
 Console.WriteLine("Проверки платформера пройдены");
