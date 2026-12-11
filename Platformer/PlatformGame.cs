@@ -8,14 +8,49 @@ public sealed class Coin(double x, double y)
     public double Y { get; } = y;
     public bool Taken { get; internal set; }
 }
-public sealed class Enemy(double x, double y, double min, double max)
+public enum EnemyKind { Slime, Armored, Flying }
+public sealed class Enemy
 {
-    public double X { get; internal set; } = x;
-    public double Y { get; } = y;
-    public double Min { get; } = min;
-    public double Max { get; } = max;
-    public int Direction { get; internal set; } = 1;
-    public bool Alive { get; internal set; } = true;
+    private readonly double baseY;
+    private double phase;
+    private int direction = 1;
+    private int health;
+    public double X { get; private set; }
+    public double Y { get; private set; }
+    public double Min { get; }
+    public double Max { get; }
+    public EnemyKind Kind { get; }
+    public int Health => health;
+    public bool Alive => health > 0;
+
+    public Enemy(double x, double y, double min, double max, EnemyKind kind = EnemyKind.Slime)
+    {
+        ValidateRange(x, min, max);
+        X = x;
+        Y = baseY = y;
+        Min = min;
+        Max = max;
+        Kind = kind;
+        health = kind == EnemyKind.Armored ? 2 : 1;
+    }
+
+    public void Advance()
+    {
+        if (!Alive) return;
+        X = Math.Clamp(X + direction * (Kind == EnemyKind.Flying ? 2.1 : Kind == EnemyKind.Armored ? 0.8 : 1.25), Min, Max);
+        if (X <= Min || X >= Max) direction *= -1;
+        if (Kind == EnemyKind.Flying) { phase += 0.065; Y = baseY + Math.Sin(phase) * 26; }
+    }
+
+    public void Stomp()
+    {
+        if (Alive) health--;
+    }
+
+    private static void ValidateRange(double x, double min, double max)
+    {
+        if (min > max || x < min || x > max) throw new ArgumentOutOfRangeException(nameof(x));
+    }
 }
 public sealed class GameState
 {
@@ -71,14 +106,13 @@ public sealed class PlatformGame
         foreach (var enemy in State.Enemies)
         {
             if (!enemy.Alive) continue;
-            enemy.X += enemy.Direction * 1.25;
-            if (enemy.X <= enemy.Min || enemy.X >= enemy.Max) enemy.Direction *= -1;
+            enemy.Advance();
             if (!Touches(enemy.X, enemy.Y, 34, 30)) continue;
             if (velocityY > 0 && previousBottom <= enemy.Y + 12)
             {
-                enemy.Alive = false;
+                enemy.Stomp();
                 velocityY = -8;
-                State.Score += 25;
+                if (!enemy.Alive) State.Score += 25;
             }
             else if (State.Invincible == 0) Hurt();
         }
@@ -119,18 +153,20 @@ public sealed class PlatformGame
             new(1150, 405, 130, 20), new(1370, 345, 125, 20), new(1740, 410, 120, 20), new(1950, 350, 130, 20)
         };
         State.Coins = new List<Coin> { new(310,385), new(550,485), new(660,385), new(860,315), new(1200,370), new(1430,310), new(1800,375), new(2000,315), new(2140,480) };
-        State.Enemies = new List<Enemy> { new(600,490,560,850), new(1200,490,1080,1400), new(1800,490,1640,2040) };
+        State.Enemies = new List<Enemy> { new(600,490,560,850), new(1200,490,1080,1400,EnemyKind.Armored), new(1800,490,1640,2040), new(1450,430,1350,1550,EnemyKind.Flying) };
         if (level >= 2)
         {
             State.Platforms.Add(new Block(485, 375, 75, 18));
             State.Coins.Add(new Coin(522, 340));
             State.Enemies.Add(new Enemy(820, 320, 805, 885));
+            State.Enemies.Add(new Enemy(1880, 430, 1750, 2050, EnemyKind.Flying));
         }
         if (level >= 3)
         {
             State.Platforms.Add(new Block(1535, 390, 85, 18));
             State.Coins.Add(new Coin(1575, 355));
             State.Enemies.Add(new Enemy(1770, 380, 1745, 1825));
+            State.Enemies.Add(new Enemy(2100, 490, 2050, 2170, EnemyKind.Armored));
         }
     }
 }
