@@ -1,3 +1,15 @@
 bin/
 obj/
 .DS_Store
+
+/FiveMinutes/Library/
+/FiveMinutes/Temp/
+/FiveMinutes/Logs/
+/FiveMinutes/UserSettings/
+/FiveMinutes/Build*/
+/FiveMinutes/Story/
+/FiveMinutes/.vscode/
+/FiveMinutes/*.csproj
+/FiveMinutes/*.sln*
+/FiveMinutes/*.save*
+/FiveMinutes/*.zip
